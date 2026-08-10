@@ -16,6 +16,7 @@ import {
 } from "@/shared/lib/platform";
 import type { CustomEmoji } from "@/shared/lib/remarkCustomEmoji";
 
+import { setContentPreservingTrailingWhitespace } from "./setContentPreservingTrailingWhitespace";
 import { resolveLinkAt, type LinkSelectionInfo } from "./resolveLinkAt";
 
 export type { LinkSelectionInfo } from "./resolveLinkAt";
@@ -749,7 +750,8 @@ export function useRichTextEditor({
   const setContent = React.useCallback(
     (markdown: string) => {
       if (!editor) return;
-      editor.commands.setContent(markdown);
+      // Trailing space terminates a mention; drafts/edit-restores end in one.
+      setContentPreservingTrailingWhitespace(editor, markdown);
     },
     [editor],
   );
@@ -757,14 +759,11 @@ export function useRichTextEditor({
   const setContentAndFocusEnd = React.useCallback(
     (markdown: string) => {
       if (!editor) return;
-      // The caller already synchronizes composer state. Keep this programmatic
-      // restoration out of user-edit observers (autocomplete/reconciliation),
-      // then move selection in the same command chain.
-      editor
-        .chain()
-        .setContent(markdown, { emitUpdate: false })
-        .focus("end")
-        .run();
+      // Programmatic restore: kept out of user-edit observers, caret to end.
+      setContentPreservingTrailingWhitespace(editor, markdown, {
+        emitUpdate: false,
+        focusEnd: true,
+      });
     },
     [editor],
   );
