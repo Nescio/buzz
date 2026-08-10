@@ -598,7 +598,7 @@ test("selecting a person mention inserts @Name into input", async ({
   const dropdown = autocomplete(page);
   await dropdown.getByText("bob").click();
 
-  await expect(input).toHaveText("Hey @bob ");
+  await expect(input).toHaveText(/^Hey @bob $/);
   const mentionChip = input.locator(".mention-chip", {
     hasText: "@bob",
   });
@@ -628,7 +628,7 @@ test("selecting a managed agent mention inserts @Name into input", async ({
   const dropdown = autocomplete(page);
   await dropdown.getByText("alice").click();
 
-  await expect(input).toHaveText("Hey @alice ");
+  await expect(input).toHaveText(/^Hey @alice $/);
   const agentMentionChip = input.locator(".agent-mention-highlight", {
     hasText: "alice",
   });
@@ -1679,7 +1679,7 @@ test("selecting a managed non-member agent from a DM inserts @Name into input", 
   await expect(input.locator(".mention-chip")).toHaveCount(0);
   await input.press("Enter");
 
-  await expect(input).toHaveText("@charlie ");
+  await expect(input).toHaveText(/^@charlie $/);
   await expect(input.locator(".mention-chip")).toBeVisible();
 });
 
@@ -1798,7 +1798,7 @@ test("mention button opens autocomplete and inserts a selected member", async ({
   await expect(dropdown).toBeVisible();
   await dropdown.getByText("bob").click();
 
-  await expect(input).toHaveText("Hey @bob ");
+  await expect(input).toHaveText(/^Hey @bob $/);
 });
 
 test("inserting a mention preserves Shift+Enter newlines (regression: bug #2)", async ({
@@ -1844,7 +1844,7 @@ test("keyboard navigation selects mention with Enter", async ({ page }) => {
   await input.press("Enter");
 
   // Should insert @bob and NOT send the message
-  await expect(input).toHaveText("@bob ");
+  await expect(input).toHaveText(/^@bob $/);
 });
 
 test("Escape dismisses autocomplete dropdown", async ({ page }) => {
@@ -1873,7 +1873,7 @@ test("mention text is highlighted in sent messages", async ({ page }) => {
   const input = page.getByTestId("message-input");
   await input.fill("Hey @bo");
   await autocomplete(page).getByText("bob").click();
-  await expect(input).toHaveText("Hey @bob ");
+  await expect(input).toHaveText(/^Hey @bob $/);
   await page.keyboard.type(suffix);
   await page.getByTestId("send-message").click();
 

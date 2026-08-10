@@ -254,7 +254,7 @@ for (const format of [
     await input.fill("before selected after");
     await applySelectionFormat(page, input, format.label);
 
-    await expect(input.locator(":scope > p").first()).toHaveText("before ");
+    await expect(input.locator(":scope > p").first()).toHaveText(/^before $/);
     await expect(input.locator(`:scope > ${format.selector}`)).toHaveText(
       "selected",
     );
@@ -568,7 +568,7 @@ test("block formatting restores a selection collapsed by the toolbar interaction
   await input.fill("before selected after");
   await applySelectionFormat(page, input, "Bullet list", true);
 
-  await expect(input.locator(":scope > p").first()).toHaveText("before ");
+  await expect(input.locator(":scope > p").first()).toHaveText(/^before $/);
   await expect(input.locator(":scope > ul")).toHaveText("selected");
   await expect(input.locator(":scope > p").last()).toHaveText(" after");
 });
@@ -582,7 +582,7 @@ test("block formatting only changes text selected with a native mouse drag", asy
   await input.fill("before selected after");
   await applySelectionFormat(page, input, "Bullet list", false, true);
 
-  await expect(input.locator(":scope > p").first()).toHaveText("before ");
+  await expect(input.locator(":scope > p").first()).toHaveText(/^before $/);
   await expect(input.locator(":scope > ul")).toHaveText("selected");
   await expect(input.locator(":scope > p").last()).toHaveText(" after");
 });

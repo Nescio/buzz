@@ -115,7 +115,7 @@ test("first thread open inherits explicitly addressed agents in authored order",
   await openThread(page, root.id);
 
   const input = threadComposer(page).getByTestId("message-input");
-  await expect(input).toHaveText("@Vogue @Morgarita ");
+  await expect(input).toHaveText(/^@Vogue @Morgarita $/);
   await expect(input.locator(".agent-mention-highlight")).toHaveCount(2);
   await expect
     .poll(() =>
@@ -147,7 +147,7 @@ test("persistent agents transition atomically before Enter-send resolves", async
 
   // The network send is still pending, so this is the first observable
   // post-submit editor state rather than the later success hydration pass.
-  await expect(input).toHaveText("@Morgarita ", { timeout: 500 });
+  await expect(input).toHaveText(/^@Morgarita $/, { timeout: 500 });
   await expect(input.locator(".agent-mention-highlight")).toHaveCount(1, {
     timeout: 500,
   });
@@ -235,7 +235,7 @@ test("persistent agents restore through the native inline mention UI", async ({
 
   const composer = threadComposer(page);
   const input = composer.getByTestId("message-input");
-  await expect(input).toHaveText("@Vogue @Morgarita ");
+  await expect(input).toHaveText(/^@Vogue @Morgarita $/);
   await expect(page.getByText("Talking to", { exact: true })).toHaveCount(0);
   await expect(input.locator(".agent-mention-highlight")).toHaveCount(2);
 
